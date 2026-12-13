@@ -23,7 +23,8 @@ jobs:
           mkdir -p dist
           ( cd go && go mod tidy ) > build.log 2>&1
           go version >> build.log
-          ( cd go && CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -buildmode=c-shared -trimpath -ldflags "-s -w" -o ../dist/codex-fast-tier_windows_amd64.dll . ) >> build.log 2>&1
+          ( cd go && CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -buildmode=c-shared -trimpath -ldflags "-s -w" -o ../dist/codex-fast-tier.dll . ) >> build.log 2>&1
+          python3 -c "import zipfile;z=zipfile.ZipFile('dist/codex-fast-tier_windows_amd64.zip','w',zipfile.ZIP_DEFLATED);z.write('dist/codex-fast-tier.dll','codex-fast-tier.dll');z.close()" >> build.log 2>&1
           ls -l dist >> build.log
           tail -40 build.log
       - name: publish
