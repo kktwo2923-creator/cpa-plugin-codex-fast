@@ -21,31 +21,23 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p dist
-          {
-            ( cd go && go mod tidy ) 2>&1
-            echo "--- go version: $(go version)"
-            ( cd go && CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc \
-              go build -buildmode=c-shared -trimpath -ldflags "-s -w" \
-              -o ../dist/codex-fast-tier_windows_amd64.dll . ) 2>&1
-          } | tee build.log
+          ( cd go && go mod tidy ) > build.log 2>&1
+          go version >> build.log
+          ( cd go && CGO_ENABLED=1 GOOS=windows GOARCH=amd64 CC=x86_64-w64-mingw32-gcc go build -buildmode=c-shared -trimpath -ldflags "-s -w" -o ../dist/codex-fast-tier_windows_amd64.dll . ) >> build.log 2>&1
           ls -l dist >> build.log
+          tail -40 build.log
       - name: publish
         if: always()
         run: |
           set -uo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if [ -f dist/codex-fast-tier_windows_amd64.dll ]; then
-            f=dist/codex-fast-tier_windows_amd64.dll
+          f=dist/codex-fast-tier_windows_amd64.dll
+          if [ -f "$f" ]; then
             sha=$(sha256sum "$f" | cut -d' ' -f1)
             size=$(stat -c%s "$f")
-            python3 - "$sha" "$size" <<'PY'
-import json,sys
-sha,size=sys.argv[1],sys.argv[2]
-reg={"schema_version":1,"plugins":[{"id":"codex-fast-tier","name":"Codex Fast Tier","description":"Adds a client-facing FAST model name rewritten to the base Codex model with service_tier=priority.","author":"kktwo2923-creator","version":"0.1.0","repository":"https://github.com/kktwo2923-creator/cpa-plugin-codex-fast","license":"MIT","tags":["codex","service-tier","fast"],"install":{"type":"direct","artifacts":[{"goos":"windows","goarch":"amd64","url":"https://raw.githubusercontent.com/kktwo2923-creator/cpa-plugin-codex-fast/main/dist/codex-fast-tier_windows_amd64.dll","sha256":sha,"size":int(size)}]}}]}
-open('registry.json','w').write(json.dumps(reg,indent=2))
-PY
+            python3 -c "import json,sys;sha,size=sys.argv[1],sys.argv[2];reg={'schema_version':1,'plugins':[{'id':'codex-fast-tier','name':'Codex Fast Tier','description':'Adds a client-facing FAST model name rewritten to the base Codex model with service_tier=priority.','author':'kktwo2923-creator','version':'0.1.0','repository':'https://github.com/kktwo2923-creator/cpa-plugin-codex-fast','license':'MIT','tags':['codex','service-tier','fast'],'install':{'type':'direct','artifacts':[{'goos':'windows','goarch':'amd64','url':'https://raw.githubusercontent.com/kktwo2923-creator/cpa-plugin-codex-fast/main/dist/codex-fast-tier_windows_amd64.dll','sha256':sha,'size':int(size)}]}}]};open('registry.json','w').write(json.dumps(reg,indent=2))" "$sha" "$size"
           fi
-          git add -A dist registry.json build.log
-          git commit -m "build: $(date -u +%H%M%S)" || true
-          git push
+          git add -A
+          git commit -m "build $(date -u +%H%M%S)" || true
+          git push origin HEAD:main
