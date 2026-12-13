@@ -4,5 +4,5 @@ go: downloading gopkg.in/yaml.v3 v3.0.1
 go: downloading gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405
 go version go1.26.11 linux/amd64
 total 5264
--rw-r--r-- 1 runner runner 5383680 Dec 13 15:09 codex-fast-tier_windows_amd64.dll
--rw-r--r-- 1 runner runner    3013 Dec 13 15:09 codex-fast-tier_windows_amd64.h
+-rw-r--r-- 1 runner runner 5383680 Dec 13 15:12 codex-fast-tier_windows_amd64.dll
+-rw-r--r-- 1 runner runner    3013 Dec 13 15:12 codex-fast-tier_windows_amd64.h
