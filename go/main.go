@@ -51,6 +51,7 @@ const (
 	defaultModel       = "gpt-6.3-astra-fast"
 	defaultTarget      = "gpt-6.3-astra"
 	defaultServiceTier = "priority"
+	pluginVersion      = "0.2.0"
 )
 
 var (
@@ -82,14 +83,15 @@ type pluginConfig struct {
 	ServiceTier string `yaml:"service_tier"`
 }
 
+type registrationCapability struct {
+	RequestNormalizer  bool `json:"request_normalizer"`
+	RequestInterceptor bool `json:"request_interceptor"`
+}
+
 type registration struct {
 	SchemaVersion uint32                 `json:"schema_version"`
 	Metadata      pluginapi.Metadata     `json:"metadata"`
 	Capabilities  registrationCapability `json:"capabilities"`
-}
-
-type registrationCapability struct {
-	RequestNormalizer bool `json:"request_normalizer"`
 }
 
 func main() {}
@@ -148,6 +150,8 @@ func handleMethod(method string, request []byte) ([]byte, error) {
 		return okEnvelope(pluginRegistration())
 	case pluginabi.MethodRequestNormalize:
 		return normalizeRequest(request)
+	case pluginabi.MethodRequestInterceptBefore, pluginabi.MethodRequestInterceptAfter:
+		return interceptRequest(request)
 	default:
 		return errorEnvelope("unknown_method", "unknown method: "+method), nil
 	}
@@ -203,7 +207,7 @@ func pluginRegistration() registration {
 		SchemaVersion: pluginabi.SchemaVersion,
 		Metadata: pluginapi.Metadata{
 			Name:             "codex-fast-tier",
-			Version:          "0.1.0",
+			Version:          pluginVersion,
 			Author:           "kktwo2923-creator",
 			GitHubRepository: "https://github.com/kktwo2923-creator/cpa-plugin-codex-fast",
 			ConfigFields: []pluginapi.ConfigField{
@@ -213,7 +217,7 @@ func pluginRegistration() registration {
 				{Name: "service_tier", Type: pluginapi.ConfigFieldTypeString, Description: "Service tier written into the request body (default priority)."},
 			},
 		},
-		Capabilities: registrationCapability{RequestNormalizer: true},
+		Capabilities: registrationCapability{RequestNormalizer: true, RequestInterceptor: true},
 	}
 }
 
@@ -223,10 +227,7 @@ func normalizeRequest(raw []byte) ([]byte, error) {
 		return nil, errUnmarshal
 	}
 	body := req.Body
-	if !enabled.Load() {
-		return okEnvelope(pluginapi.PayloadResponse{Body: body})
-	}
-	if !matchesFastModel(req.Model) && !bodyHasModel(body, currentModel()) {
+	if !enabled.Load() || !bodyHasModel(body, currentModel()) {
 		return okEnvelope(pluginapi.PayloadResponse{Body: body})
 	}
 	updated, okRewrite := rewriteBody(body)
@@ -234,6 +235,29 @@ func normalizeRequest(raw []byte) ([]byte, error) {
 		return okEnvelope(pluginapi.PayloadResponse{Body: body})
 	}
 	return okEnvelope(pluginapi.PayloadResponse{Body: updated})
+}
+
+// interceptRequest handles request.intercept_before/after. RequestedModel is the
+// client-facing name before any alias rewriting, so it is the reliable signal.
+func interceptRequest(raw []byte) ([]byte, error) {
+	var req pluginapi.RequestInterceptRequest
+	if errUnmarshal := json.Unmarshal(raw, &req); errUnmarshal != nil {
+		return nil, errUnmarshal
+	}
+	body := req.Body
+	resp := pluginapi.RequestInterceptResponse{}
+	if !enabled.Load() || len(body) == 0 {
+		return okEnvelope(resp)
+	}
+	if !matchesFastModel(req.RequestedModel) && !matchesFastModel(req.Model) && !bodyHasModel(body, currentModel()) {
+		return okEnvelope(resp)
+	}
+	updated, okRewrite := rewriteBody(body)
+	if !okRewrite {
+		return okEnvelope(resp)
+	}
+	resp.Body = updated
+	return okEnvelope(resp)
 }
 
 func matchesFastModel(model string) bool {
