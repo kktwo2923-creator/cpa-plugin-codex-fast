@@ -244,8 +244,8 @@ func bodyHasModel(body []byte, model string) bool {
 	if len(body) == 0 || model == "" {
 		return false
 	}
-	obj, errParse := ojson.ParseBytes(body)
-	if errParse != nil {
+	obj := ojson.ParseBytes(body)
+	if obj == nil {
 		return false
 	}
 	got := strings.TrimSpace(obj.Get("model").String())
