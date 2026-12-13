@@ -4,4 +4,4 @@ go: downloading gopkg.in/yaml.v3 v3.0.1
 go: downloading gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405
 go version go1.26.11 linux/amd64
 # github.com/kktwo2923-creator/cpa-plugin-codex-fast
-./main.go:247:19: assignment mismatch: 2 variables but ojson.ParseBytes returns 1 value
+./main.go:248:12: invalid operation: obj == nil (mismatched types ojson.Result and untyped nil)
