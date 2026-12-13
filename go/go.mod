@@ -8,4 +8,4 @@ require (
 	gopkg.in/yaml.v3 v3.0.1
 )
 
-replace github.com/MoeForge/moego => github.com/router-for-me/moego v0.1.2
+replace github.com/MoeForge/moego => github.com/router-for-me/moego v0.1.3
