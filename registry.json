@@ -20,7 +20,9 @@
           {
             "goos": "windows",
             "goarch": "amd64",
-            "url": "https://raw.githubusercontent.com/kktwo2923-creator/cpa-plugin-codex-fast/main/dist/codex-fast-tier_windows_amd64.zip"
+            "url": "https://raw.githubusercontent.com/kktwo2923-creator/cpa-plugin-codex-fast/main/dist/codex-fast-tier_windows_amd64.zip",
+            "sha256": "a84091b2f34830259ed865f913ad63272ec25699f41109217ad0d2e1a028c296",
+            "size": 2309889
           }
         ]
       }
