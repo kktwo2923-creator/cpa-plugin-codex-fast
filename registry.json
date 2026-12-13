@@ -21,7 +21,7 @@
             "goos": "windows",
             "goarch": "amd64",
             "url": "https://raw.githubusercontent.com/kktwo2923-creator/cpa-plugin-codex-fast/main/dist/codex-fast-tier_windows_amd64.dll",
-            "sha256": "1afae336fe659e4eb44b03727c8e675c9ced941c28b9c179e2cfd3b888f53e1e",
+            "sha256": "86b6d105819b396315f41c9ec33e996a0a7d6893a61bd45b1d6bbef3e678e30c",
             "size": 5383680
           }
         ]
