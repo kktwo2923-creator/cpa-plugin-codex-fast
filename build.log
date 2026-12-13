@@ -1,0 +1,7 @@
+go: downloading github.com/router-for-me/moego v0.1.2
+go: downloading github.com/router-for-me/CLIProxyAPI/v8 v8.1.22
+go: downloading gopkg.in/yaml.v3 v3.0.1
+go: downloading gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405
+go: finding module for package github.com/MoeForge/moego/json
+go: github.com/kktwo2923-creator/cpa-plugin-codex-fast imports
+	github.com/MoeForge/moego/json: module github.com/MoeForge/moego@latest found (v0.1.0-alpha.5, replaced by github.com/router-for-me/moego@v0.1.2), but does not contain package github.com/MoeForge/moego/json
