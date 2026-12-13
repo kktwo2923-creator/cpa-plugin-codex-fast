@@ -6,7 +6,7 @@
       "name": "Codex Fast Tier",
       "description": "Adds a client-facing FAST model name rewritten to the base Codex model with service_tier=priority.",
       "author": "kktwo2923-creator",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "repository": "https://github.com/kktwo2923-creator/cpa-plugin-codex-fast",
       "license": "MIT",
       "tags": [
@@ -21,8 +21,8 @@
             "goos": "windows",
             "goarch": "amd64",
             "url": "https://raw.githubusercontent.com/kktwo2923-creator/cpa-plugin-codex-fast/main/dist/codex-fast-tier_windows_amd64.zip",
-            "sha256": "a84091b2f34830259ed865f913ad63272ec25699f41109217ad0d2e1a028c296",
-            "size": 2309889
+            "sha256": "9da9c623418ea1a8e81ff10422ee3acb623c383144902d544e87b229e6e17bc9",
+            "size": 2311028
           }
         ]
       }
